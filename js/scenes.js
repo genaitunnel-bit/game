@@ -659,23 +659,20 @@ const Scenes = (() => {
 
     const root = document.getElementById('root');
     root.innerHTML = `
-    <div style="max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px;font-family:sans-serif">
-      <div style="display:flex;align-items:center;gap:8px">
-        <button class="btn btn-ghost btn-sm" id="btn-inq-back">← 戻る</button>
-        <span style="font-size:12px;color:#888">尋問: ${angel.name}</span>
-      </div>
+    <div style="width:100%;max-width:1200px;height:100%;margin:0 auto;padding:8px;display:flex;gap:8px;font-family:sans-serif;box-sizing:border-box">
 
-      <!-- CGパネル -->
-      <div style="position:relative;width:100%;border-radius:14px;overflow:hidden;background:${angel.bgGrad || 'rgba(50,20,80,0.8)'};line-height:0;min-height:180px" id="cg-panel">
-        <img id="inq-cg" src="${cgPath}" style="width:100%;display:block;object-fit:cover;object-position:top center;max-height:520px"
+      <!-- CGパネル（左・全高） -->
+      <div style="position:relative;flex:1 1 55%;min-width:0;height:100%;border-radius:10px;overflow:hidden;background:${angel.bgGrad || 'rgba(50,20,80,0.8)'}" id="cg-panel">
+        <img id="inq-cg" src="${cgPath}" style="width:100%;height:100%;display:block;object-fit:contain;object-position:center"
              onerror="document.getElementById('cg-fallback').style.display='flex';this.style.display='none'" />
-        <div id="cg-fallback" style="display:none;align-items:center;justify-content:center;height:220px;font-size:90px;filter:drop-shadow(0 0 20px ${angel.color})">
+        <div id="cg-fallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:120px;filter:drop-shadow(0 0 20px ${angel.color})">
           ${angel.emoji}
         </div>
-        <div style="position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,0.92));pointer-events:none"></div>
-        <div style="position:absolute;bottom:0;left:0;right:0;padding:12px 16px;pointer-events:none">
+        <button class="btn btn-ghost btn-sm" id="btn-inq-back" style="position:absolute;top:8px;left:8px;z-index:2;background:rgba(0,0,0,0.6);color:#EEE">← 戻る</button>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,0.9));pointer-events:none"></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:8px 12px;pointer-events:none;line-height:1.4">
           <div style="font-size:16px;font-weight:bold;color:${angel.color}">${angel.name}</div>
-          <div style="font-size:11px;color:#DDD;margin-top:2px">
+          <div style="font-size:11px;color:#DDD">
             ${exprLabel[cap.expression]} ${exprEmoji[cap.expression]}
             &nbsp;<span style="color:#888">|</span>&nbsp;
             <span style="color:#FFCC88">${sceneLabel[sceneName] || ''}</span>
@@ -685,58 +682,64 @@ const Scenes = (() => {
         </div>
       </div>
 
-      <!-- 3パラメーター -->
-      <div style="background:rgba(10,4,25,0.8);border:1px solid rgba(200,159,255,0.2);border-radius:12px;padding:12px 16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
-        ${[
-          { label:'痛めつけ度', color:'#FF6666', icon:'💢', val:cap.pain,        warn:cap.pain > 80 },
-          { label:'服従度',     color:'#4CFF7A', icon:'🙏', val:cap.obedience,   warn:false },
-          { label:'進行度',     color:'#FFD700', icon:'💫', val:cap.progression, warn:false },
-        ].map(p => `
-          <div style="text-align:center">
-            <div style="font-size:10px;color:#888;margin-bottom:4px">${p.icon} ${p.label}</div>
-            <div style="height:6px;background:#1a1a2e;border-radius:3px;margin-bottom:4px;overflow:hidden">
-              <div style="height:100%;width:${p.val}%;background:${p.warn ? '#FF4444' : p.color};border-radius:3px"></div>
-            </div>
-            <div style="font-size:13px;font-weight:bold;color:${p.warn ? '#FF4444' : p.color}">${p.val}<span style="font-size:10px;color:#666">/100</span></div>
-          </div>`).join('')}
-      </div>
+      <!-- 操作パネル（右） -->
+      <div style="flex:1 1 45%;min-width:300px;max-width:480px;height:100%;display:flex;flex-direction:column;gap:6px;overflow-y:auto">
 
-      <!-- 戦闘力プレビュー -->
-      <div style="font-size:11px;color:#888;background:rgba(0,0,0,0.3);border-radius:8px;padding:8px 12px">
-        ⚔️ HP <span style="color:#4CFF7A">${st.hp}</span> / ATK <span style="color:#FF9988">${st.atk}</span> / DEF <span style="color:#88D8FF">${st.def}</span>
-        ${isSuperMode ? '&nbsp;<span style="color:#FFD700;font-weight:bold">— 蹂躙モード</span>' : ''}
-        ${isDebuffed && !isSuperMode ? '&nbsp;<span style="color:#FF6666">— 弱体化中</span>' : ''}
-      </div>
+        <!-- 3パラメーター＋戦闘力 -->
+        <div style="background:rgba(10,4,25,0.8);border:1px solid rgba(200,159,255,0.2);border-radius:8px;padding:8px 10px">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          ${[
+            { label:'痛めつけ度', color:'#FF6666', icon:'💢', val:cap.pain,        warn:cap.pain > 80 },
+            { label:'服従度',     color:'#4CFF7A', icon:'🙏', val:cap.obedience,   warn:false },
+            { label:'進行度',     color:'#FFD700', icon:'💫', val:cap.progression, warn:false },
+          ].map(p => `
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-bottom:2px">
+                <span>${p.icon} ${p.label}</span>
+                <span style="font-weight:bold;color:${p.warn ? '#FF4444' : p.color}">${p.val}</span>
+              </div>
+              <div style="height:5px;background:#1a1a2e;border-radius:3px;overflow:hidden">
+                <div style="height:100%;width:${p.val}%;background:${p.warn ? '#FF4444' : p.color}"></div>
+              </div>
+            </div>`).join('')}
+          </div>
+          <div style="font-size:11px;color:#888;margin-top:6px">
+            ⚔️ HP <span style="color:#4CFF7A">${st.hp}</span> / ATK <span style="color:#FF9988">${st.atk}</span> / DEF <span style="color:#88D8FF">${st.def}</span>
+            ${isSuperMode ? '&nbsp;<span style="color:#FFD700;font-weight:bold">— 蹂躙モード</span>' : ''}
+            ${isDebuffed && !isSuperMode ? '&nbsp;<span style="color:#FF6666">— 弱体化中</span>' : ''}
+          </div>
+        </div>
 
-      <!-- シーンヒント -->
-      <div style="font-size:11px;color:#FFCC88;background:rgba(255,200,100,0.07);border:1px solid rgba(255,200,100,0.2);border-radius:8px;padding:8px 12px">
-        📍 ${sceneHint[sceneName] || ''}
-      </div>
+        <!-- シーンヒント -->
+        <div style="font-size:11px;color:#FFCC88;background:rgba(255,200,100,0.07);border:1px solid rgba(255,200,100,0.2);border-radius:8px;padding:6px 10px">
+          📍 ${sceneHint[sceneName] || ''}
+        </div>
 
-      <!-- 尋問方法グリッド -->
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px" id="inq-method-grid">
-        ${INQUISITION_METHODS.map(m => {
-          const painAfter  = Math.min(100, cap.pain + m.painMod);
-          const willDebuff = painAfter > 80 && cap.pain <= 80;
-          const nextScene  = _METHOD_TO_SCENE[m.id] || 'captive';
-          const isActive   = nextScene === sceneName;
-          const painColor  = m.painMod > 0 ? '#FF6666' : m.painMod < 0 ? '#88FF88' : '#666';
-          const obeyColor  = m.obeyMod > 0 ? '#4CFF7A' : m.obeyMod < 0 ? '#FF8888' : '#666';
-          return `
-          <button class="inq-method-btn" data-method="${m.id}" style="text-align:left;padding:10px 12px;background:${isActive ? 'rgba(255,200,100,0.08)' : 'rgba(255,255,255,0.03)'};border:1px solid ${willDebuff ? '#FF444488' : isActive ? 'rgba(255,200,100,0.35)' : 'rgba(255,255,255,0.1)'};border-radius:10px;cursor:pointer">
-            <div style="font-size:15px;margin-bottom:3px">${m.icon} <span style="font-size:12px;font-weight:bold;color:#EEE">${m.name}</span></div>
-            <div style="font-size:10px;display:flex;gap:6px;flex-wrap:wrap">
-              ${m.painMod !== 0 ? `<span style="color:${painColor}">痛み${m.painMod > 0 ? '+' : ''}${m.painMod}</span>` : ''}
-              ${m.obeyMod !== 0 ? `<span style="color:${obeyColor}">服従${m.obeyMod > 0 ? '+' : ''}${m.obeyMod}</span>` : ''}
-              ${m.progMod > 0   ? `<span style="color:#FFD700">進行+${m.progMod}</span>` : ''}
-              ${willDebuff ? '<span style="color:#FF4444">⚠️弱体化警告</span>' : ''}
-            </div>
-          </button>`;
-        }).join('')}
-      </div>
+        <!-- 尋問方法グリッド -->
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px" id="inq-method-grid">
+          ${INQUISITION_METHODS.map(m => {
+            const painAfter  = Math.min(100, cap.pain + m.painMod);
+            const willDebuff = painAfter > 80 && cap.pain <= 80;
+            const nextScene  = _METHOD_TO_SCENE[m.id] || 'captive';
+            const isActive   = nextScene === sceneName;
+            const painColor  = m.painMod > 0 ? '#FF6666' : m.painMod < 0 ? '#88FF88' : '#666';
+            const obeyColor  = m.obeyMod > 0 ? '#4CFF7A' : m.obeyMod < 0 ? '#FF8888' : '#666';
+            return `
+            <button class="inq-method-btn" data-method="${m.id}" style="text-align:left;padding:6px 10px;background:${isActive ? 'rgba(255,200,100,0.08)' : 'rgba(255,255,255,0.03)'};border:1px solid ${willDebuff ? '#FF444488' : isActive ? 'rgba(255,200,100,0.35)' : 'rgba(255,255,255,0.1)'};border-radius:8px;cursor:pointer">
+              <div style="font-size:14px;margin-bottom:1px">${m.icon} <span style="font-size:12px;font-weight:bold;color:#EEE">${m.name}</span></div>
+              <div style="font-size:10px;display:flex;gap:6px;flex-wrap:wrap">
+                ${m.painMod !== 0 ? `<span style="color:${painColor}">痛み${m.painMod > 0 ? '+' : ''}${m.painMod}</span>` : ''}
+                ${m.obeyMod !== 0 ? `<span style="color:${obeyColor}">服従${m.obeyMod > 0 ? '+' : ''}${m.obeyMod}</span>` : ''}
+                ${m.progMod > 0   ? `<span style="color:#FFD700">進行+${m.progMod}</span>` : ''}
+                ${willDebuff ? '<span style="color:#FF4444">⚠️弱体化警告</span>' : ''}
+              </div>
+            </button>`;
+          }).join('')}
+        </div>
 
-      <!-- ダイアログエリア -->
-      <div id="inq-dialog-area" style="min-height:56px;background:rgba(10,4,25,0.85);border:1px solid rgba(200,159,255,0.2);border-radius:10px;padding:12px 14px;font-size:13px;color:#DDD;line-height:1.8;display:none"></div>
+        <!-- ダイアログエリア -->
+        <div id="inq-dialog-area" style="flex:1;min-height:56px;background:rgba(10,4,25,0.85);border:1px solid rgba(200,159,255,0.2);border-radius:8px;padding:8px 12px;font-size:13px;color:#DDD;line-height:1.7;display:none"></div>
+      </div>
     </div>`;
 
     document.getElementById('btn-inq-back')?.addEventListener('click', () => {
